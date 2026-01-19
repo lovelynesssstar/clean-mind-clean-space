@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clean Mind Clean Space</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+         colors: {
+            primary: '#0047FF',         // Togetherall blue
+            secondary: '#C1E6E3',       // Teal background
+            accent: '#FFD54F',          // Yellow highlight
+            mutedGray: '#9E9E9E',       // Soft gray text
+            hoverPrimary: '#0032cc'     // Hover blue          
+         },
+        },
+      },
+    }
+  </script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <style>
+ .star {
+  cursor: pointer;
+  font-size: 1.5rem;
+  transition: transform 0.2s ease, color 0.3s;
+}
+.star:hover {
+  transform: scale(1.2);
+}
+.star.selected {
+  color: #FFD700;
+  transform: scale(1.25);
+  text-shadow: 0 0 6px rgba(255, 215, 0, 0.5);
+}
+
+    .fade-out {
+      animation: fadeOut 1s ease forwards;
+    }
+    @keyframes fadeOut {
+      to {
+        opacity: 0;
+        visibility: hidden;
+      }
+    }
+    .animate-fade-in {
+      animation: fadeIn 1.5s ease-in;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+
+<body class="bg-secondary text-hoverPrimary">
+
+  <!-- Welcome Screen -->
+  <div id="welcome-screen" class="fixed inset-0 bg-white z-50 flex flex-col justify-center items-center text-center px-6">
+     <h1 class="text-3xl font-bold text-primary mb-4">Welcome to Clean Mind Clean Space</h1>
+    <p class="mb-6 max-w-md">We’re more than a cleaning service—we’re here to support you and your mental wellness. Let’s start by getting to know your needs.</p>
+    <button onclick="startQuestionnaire()" class="bg-primary text-white px-6 py-3 rounded hover:bg-hoverPrimary transition">Start</button>
+    <button onclick="skipWelcome()" class="mt-4 text-sm text-gray-500 underline hover:text-primary transition">
+  Skip
+</button>
+  </div>
+
+  <!-- Questionnaire Modal -->
+  <div id="questionnaire" class="hidden fixed inset-0 bg-white z-40 flex flex-col justify-center items-center text-center px-6">
+   <form id="intro-form" class="bg-white max-w-md w-full p-6 rounded shadow space-y-4 text-left">
+  <!-- Step 1 -->
+  <div class="step" id="step-1">
+    <label class="block font-medium mb-1">Who are you booking for?</label>
+    <select name="who" class="w-full border rounded px-4 py-2" required>
+      <option value="">Select one</option>
+      <option value="self">Myself</option>
+      <option value="someone_else">Someone else</option>
+    </select>
+  </div>
+
+  <!-- Step 2 -->
+  <div class="step hidden" id="step-2">
+    <label class="block font-medium mb-1">How are they feeling?</label>
+    <select name="feeling" class="w-full border rounded px-4 py-2" required>
+      <option value="">Select one</option>
+      <option>Overwhelmed</option>
+      <option>Anxious</option>
+      <option>Unmotivated</option>
+      <option>Grieving</option>
+      <option>Just need help</option>
+      <option>Other</option>
+    </select>
+  </div>
+
+  <!-- Step 3 -->
+  <div class="step hidden" id="step-3">
+    <label class="block font-medium mb-1">Why do you need a cleaning?</label>
+    <textarea name="reason" class="w-full border rounded px-4 py-2" required></textarea>
+  </div>
+
+  <!-- Step 4 -->
+  <div class="step hidden" id="step-4">
+    <label class="block font-medium mb-1">Would you like follow-up support?</label>
+    <select name="followup" class="w-full border rounded px-4 py-2">
+      <option value="">Select one</option>
+      <option>Yes</option>
+      <option>No</option>
+    </select>
+  </div>
+
+  <!-- Navigation Buttons -->
+  <div class="flex justify-between items-center pt-4">
+    <button type="button" onclick="prevStep()" class="text-sm text-gray-600 hover:text-primary">Back</button>
+    <div class="space-x-2">
+      <button type="button" onclick="skipQuestionnaire()" class="text-sm text-gray-600 underline hover:text-primary">Skip</button>
+      <button type="button" onclick="nextStep()" class="bg-primary text-white px-4 py-2 rounded hover:bg-blue-700">Next</button>
+    </div>
+  </div>
+</form>
+  </div>
+
+  <!-- Navbar -->
+  <nav class="flex justify-between items-center px-6 py-4 shadow-md bg-white sticky top-0 z-50">
+    <div class="flex items-center space-x-2">
+  <img src="https://i.imgur.com/z46L6fM.png" alt="CMCS Logo" class="h-16 w-16 object-contain rounded" />
+  <span class="text-xl font-bold text-primary">Clean Mind Clean Space</span>
+</div>
+    <div class="space-x-4">
+      <a href="#services" class="hover:text-primary transition">Services</a>
+      <a href="#mental-health" class="hover:text-primary transition">Mental Health</a>
+      <a href="#therapy" class="hover:text-primary transition">Therapy</a>
+      <a href="#contact" class="hover:text-primary transition">Contact</a>
+      <a href="#book" class="bg-primary text-white px-4 py-2 rounded hover:bg-blue-700 transition">Book Now</a>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="text-center py-20 bg-gradient-to-r from-blue-100 via-purple-100 to-blue-50 animate-fade-in">
+    <h2 class="text-4xl font-bold mb-4 text-primary">A Clean Space for a Clearer Mind</h2>
+    <p class="max-w-xl mx-auto text-lg">We provide deep-cleaning services for clients struggling with mental health, clutter, or neglected spaces—because healing starts with your environment.</p>
+    <div class="mt-6 space-x-4">
+      <a href="#book" class="bg-primary text-white px-6 py-3 rounded hover:bg-blue-700 transition">Book a Cleaning</a>
+      <a href="#mental-health" class="text-primary font-semibold underline">Learn More</a>
+    </div>
+  </section>
+
+  <!-- Services Preview -->
+  <section id="services" class="py-16 px-6 bg-white">
+    <h3 class="text-2xl font-bold text-center mb-8 text-primary">Our Services</h3>
+    <div class="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+      <div class="border p-6 rounded shadow hover:shadow-lg transition-transform hover:scale-105 bg-white">
+        <i class="fas fa-broom text-3xl text-primary mb-2"></i>
+        <h4 class="font-semibold text-lg mb-2">Standard Cleaning</h4>
+        <p>Basic maintenance cleaning to help restore peace and order to your space.</p>
+        <details class="mt-4 border-t pt-4">
+  <summary class="cursor-pointer text-primary font-semibold hover:underline">Learn more about Standard Cleaning</summary>
+  <div class="mt-2 text-gray-700">
+    <p class="mb-2">This includes surface dusting, sweeping, vacuuming, mopping, and tidying up. Great for maintenance or helping someone get back on track mentally and emotionally.</p>
+    <img src="https://i.imgur.com/z46L6fM.png" alt="Standard Cleaning Example" class="rounded shadow w-full max-w-md mx-auto mb-4" />
+    <p>Estimated time: 1–2 hours · Best for: Busy lives, mild clutter, or weekly routine.</p>
+    <a href="#book" class="mt-2 inline-block text-sm text-white bg-primary px-4 py-2 rounded hover:bg-blue-700">Book Standard Cleaning</a>
+  </div>
+</details>
+      </div>
+      <div class="border p-6 rounded shadow hover:shadow-lg transition-transform hover:scale-105 bg-white">
+        <i class="fas fa-soap text-3xl text-primary mb-2"></i>
+        <h4 class="font-semibold text-lg mb-2">Deep Cleaning</h4>
+        <p>Top-to-bottom care for spaces that have been neglected or need extra attention.</p>
+        <details class="mt-4 border-t pt-4">
+  <summary class="cursor-pointer text-primary font-semibold hover:underline">Learn more about Deep Cleaning</summary>
+  <div class="mt-2 text-gray-700">
+    <p class="mb-2">Deep Cleaning includes behind appliances, baseboards, windows, and sanitization of high-touch areas. It’s designed for neglected or emotionally heavy spaces.</p>
+    <img src="https://i.imgur.com/z46L6fM.png" alt="Deep Cleaning Example" class="rounded shadow w-full max-w-md mx-auto mb-4" />
+    <p>Estimated time: 3–4 hours · Best for: Mental reset, post-crisis care, move-in/out</p>
+    <a href="#book" class="mt-2 inline-block text-sm text-white bg-primary px-4 py-2 rounded hover:bg-blue-700">Book Deep Cleaning</a>
+  </div>
+</details>
+      </div>
+
+      <div class="border p-6 rounded shadow hover:shadow-lg transition-transform hover:scale-105 bg-white">
+        <i class="fas fa-hand-holding-heart text-3xl text-primary mb-2"></i>
+        <h4 class="font-semibold text-lg mb-2">Post-Therapy Cleaning</h4>
+        <p>Supportive cleaning after breakthroughs or crisis moments, recommended by therapists or loved ones.</p>
+        <details class="mt-4 border-t pt-4">
+  <summary class="cursor-pointer text-primary font-semibold hover:underline">Learn more about Post-Therapy Cleaning</summary>
+  <div class="mt-2 text-gray-700">
+    <p class="mb-2">Post-Therapy Cleaning is designed for emotional fresh starts. We focus on sanitization, light organization, and setting up calm zones for recovery.</p>
+    <p class="mb-2">This is ideal after breakthroughs, grief, or any heavy life moment. We work gently and respectfully.</p>
+    <img src="https://i.imgur.com/z46L6fM.png" alt="Post-Therapy Example" class="rounded shadow w-full max-w-md mx-auto mb-4" />
+    <a href="#book" class="mt-2 inline-block text-sm text-white bg-primary px-4 py-2 rounded hover:bg-blue-700">Book Post-Therapy Cleaning</a>
+  </div>
+</details>
+      </div>
+    </div>
+  </section>
+
+  <!-- Booking Form -->
+  <section id="book" class="py-16 px-6 bg-white text-gray-800">
+    <div class="max-w-2xl mx-auto bg-gray-50 p-8 rounded-lg shadow-lg border border-blue-100">
+      <h2 class="text-2xl font-bold mb-4 text-center text-blue-700">Book Your Cleaning</h2>
+      <p class="text-center mb-6 text-gray-600">Select your services and fill in your details to confirm your booking.</p>
+      <form action="https://formspree.io/f/mgvkaewk" method="POST" class="space-y-6" onsubmit="redirectToStripe()">
+        <input type="hidden" name="_captcha" value="false" />
+        <!-- Services -->
+        <fieldset class="border border-gray-300 p-4 rounded">
+          <legend class="font-semibold text-gray-700 mb-2">Select Services:</legend>
+          <label class="block">
+            <input type="checkbox" name="services[]" value="Standard Clean - $75" class="mr-2" />
+            Standard Cleaning – <span class="font-medium">$75</span>
+          </label>
+          <label class="block">
+            <input type="checkbox" name="services[]" value="Deep Clean - $130" class="mr-2" />
+            Deep Cleaning – <span class="font-medium">$130</span>
+          </label>
+          <label class="block mt-4 font-semibold">Add-Ons:</label>
+          <label class="block ml-4">
+            <input type="checkbox" name="services[]" value="Organization - $30" class="mr-2" />
+            Organization – <span class="font-medium">$30</span>
+          </label>
+          <label class="block ml-4">
+            <input type="checkbox" name="services[]" value="Hoarder Recovery - $200" class="mr-2" />
+            Hoarder Recovery – <span class="font-medium">$200</span>
+          </label>
+          <label class="block ml-4">
+            <input type="checkbox" name="services[]" value="Post-Trauma Clean-up - $250" class="mr-2" />
+            Post-Trauma Clean-up – <span class="font-medium">$250</span>
+          </label>
+        </fieldset>
+        <!-- Date and Time -->
+        <label class="block">
+          <span class="text-gray-700">Preferred Date</span>
+          <input type="date" name="date" class="mt-1 block w-full rounded border-gray-300" required />
+        </label>
+        <label class="block">
+          <span class="text-gray-700">Preferred Time</span>
+          <input type="time" name="time" class="mt-1 block w-full rounded border-gray-300" required />
+        </label>
+        <!-- Address -->
+        <label class="block">
+          <span class="text-gray-700">Address</span>
+          <textarea name="address" rows="2" class="mt-1 block w-full rounded border-gray-300" required></textarea>
+        </label>
+        <!-- Name and Email -->
+        <label class="block">
+          <span class="text-gray-700">Full Name</span>
+          <input type="text" name="name" class="mt-1 block w-full rounded border-gray-300" required />
+        </label>
+        <label class="block">
+          <span class="text-gray-700">Email Address</span>
+          <input type="email" name="email" class="mt-1 block w-full rounded border-gray-300" required />
+        </label>
+        <!-- Submit Button -->
+        <div class="text-center pt-2">
+          <button type="submit" class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded shadow">
+            Confirm Booking
+          </button>
+        </div>
+<div class="text-center mt-6">
+  <a href="https://buy.stripe.com/test_28og009xr5wXd5S3cc" target="_blank" class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded shadow transition">
+    Pay Now
+  </a>
+  <p class="text-sm text-gray-500 mt-2">You’ll be redirected to a secure Stripe checkout page.</p>
+</div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Mental Health Info -->
+  <section id="mental-health" class="py-16 px-6 bg-white text-center">
+    <h3 class="text-2xl font-bold text-primary mb-4">Mental Health & Cleaning</h3>
+    <p class="max-w-3xl mx-auto text-lg mb-6">Studies show a strong link between mental health and environment. Clutter can worsen symptoms of anxiety, depression, and overwhelm. A clean space can support healing, clarity, and peace of mind.</p>
+    <div class="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto text-left">
+      <div class="bg-blue-100 p-6 rounded shadow">
+        <h4 class="font-semibold text-lg mb-2">Anxiety & Cleanliness</h4>
+        <p>Visual clutter increases stress hormones. Decluttering reduces anxiety.</p>
+        <details class="mt-4 border-t pt-4">
+  <summary class="cursor-pointer text-primary font-semibold hover:underline">More on Anxiety & Cleanliness</summary>
+  <div class="mt-2 text-gray-700">
+    <p class="mb-2">Studies show that clutter increases cortisol (the stress hormone). Regular cleaning helps reduce visual overload and can calm the nervous system.</p>
+    <ul class="list-disc pl-6 mb-2">
+      <li>🧠 <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8865911/" target="_blank" class="underline text-blue-600 hover:text-hoverPrimary">Read study: Clutter, Stress, and Anxiety</a></li>
+      <li>🧘 Try the 5-Minute Reset Method</li>
+    </ul>
+    <a href="#book" class="mt-2 inline-block text-sm text-white bg-primary px-4 py-2 rounded hover:bg-blue-700">Book a Supportive Cleaning</a>
+  </div>
+</details>
+      </div>
+      <div class="bg-blue-100 p-6 rounded shadow">
+        <h4 class="font-semibold text-lg mb-2">Depression & Motivation</h4>
+        <p>Depression makes cleaning hard, but small progress in cleaning can boost energy and self-worth.</p>
+        <details class="mt-4 border-t pt-4">
+  <summary class="cursor-pointer text-primary font-semibold hover:underline">More on Depression & Motivation</summary>
+  <div class="mt-2 text-gray-700">
+    <p class="mb-2">Depression can make daily tasks feel impossible. Our goal is to help without judgment. Even a small cleanup can restore motivation and pride.</p>
+    <ul class="list-disc pl-6 mb-2">
+      <li>🏠 Start with one room, one corner—build from there.</li>
+      <li>🧠 <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4512639/" target="_blank" class="underline text-blue-600 hover:text-blue-800">Study: Clean homes & mental energy</a></li>
+    </ul>
+    <a href="#book" class="mt-2 inline-block text-sm text-white bg-primary px-4 py-2 rounded hover:bg-blue-700">Book Depression-Safe Cleaning</a>
+  </div>
+</details>
+      </div>
+      <div class="bg-blue-100 p-6 rounded shadow">
+        <h4 class="font-semibold text-lg mb-2">Trauma Recovery</h4>
+        <p>A clean, safe space can make a person feel more in control and supported during difficult transitions.</p>
+        <details class="mt-4 border-t pt-4">
+  <summary class="cursor-pointer text-primary font-semibold hover:underline">More on Trauma Recovery</summary>
+  <div class="mt-2 text-gray-700">
+    <p class="mb-2">Trauma can leave people stuck. A clean environment can feel like a fresh start and a safe container for healing.</p>
+    <p class="mb-2">We approach with sensitivity, confidentiality, and care.</p>
+    <ul class="list-disc pl-6 mb-2">
+      <li>🧠 Learn more: <a href="https://www.apa.org/news/press/releases/stress/2020/sia-mental-health-crisis.pdf" target="_blank" class="underline text-blue-600 hover:text-blue-800">APA Stress & Trauma Report</a></li>
+    </ul>
+    <a href="#book" class="mt-2 inline-block text-sm text-white bg-primary px-4 py-2 rounded hover:bg-blue-700">Book Trauma Support Clean</a>
+  </div>
+</details>
+      </div>
+    </div>
+  </section>
+  <!-- Therapy Resources -->
+<section id="therapy" class="py-16 px-6 bg-secondary text-center">
+  <h3 class="text-2xl font-bold text-primary mb-4">Need More Than a Cleaning?</h3>
+  <p class="max-w-2xl mx-auto text-lg text-gray-700 mb-6">
+    Healing starts with your space—but it doesn’t have to stop there. If you’re looking for emotional support, we’ve gathered options for finding a therapist, support group, or just someone to talk to.
+  </p>
+
+  <!-- Option 1: Book with a Therapist (Calendly or other) -->
+  <div class="bg-white shadow rounded p-6 max-w-md mx-auto mb-6">
+    <h4 class="text-lg font-semibold text-primary mb-2">📅 Book a Therapy Consultation</h4>
+    <p class="text-sm text-gray-600 mb-4">Find time to talk with a licensed mental health provider.</p>
+    <a href="https://calendly.com/your-therapy-page" target="_blank" class="bg-primary text-white px-4 py-2 rounded hover:bg-hoverPrimary transition">Book a Session</a>
+  </div>
+
+  <!-- Option 2: External Support Directory -->
+  <div class="bg-white shadow rounded p-6 max-w-md mx-auto">
+    <h4 class="text-lg font-semibold text-primary mb-2">🌐 Find Local Mental Health Resources</h4>
+    <ul class="text-left list-disc pl-6 text-gray-700 text-sm space-y-2">
+      <li><a href="https://www.opencounseling.com/new-jersey" target="_blank" class="underline text-blue-700 hover:text-blue-900">OpenCounseling – Free & Low-Cost in NJ</a></li>
+      <li><a href="https://www.therapyforblackgirls.com" target="_blank" class="underline text-blue-700 hover:text-blue-900">Therapy for Black Girls</a></li>
+      <li><a href="https://www.inclusivetherapists.com/" target="_blank" class="underline text-blue-700 hover:text-blue-900">Inclusive Therapists (Culture-Aware)</a></li>
+    </ul>
+  </div>
+</section>
+<section id="reviews" class="py-16 px-6 bg-white text-center">
+  <h3 class="text-2xl font-bold text-primary mb-4">Leave a Review</h3>
+  <p class="text-gray-600 max-w-xl mx-auto mb-6">We’d love to hear how your experience went. Share your thoughts below!</p>
+
+  <form action="https://formspree.io/f/mqkryzqq" method="POST" enctype="multipart/form-data" class="max-w-xl mx-auto text-left bg-gray-50 p-6 rounded shadow space-y-4">
+   <!-- Star Rating -->
+<label class="block font-semibold">Rating:</label>
+<div class="flex items-center space-x-1 text-2xl text-yellow-400" id="starRating">
+  <button type="button" data-value="1" class="star">&#9733;</button>
+  <button type="button" data-value="2" class="star">&#9733;</button>
+  <button type="button" data-value="3" class="star">&#9733;</button>
+  <button type="button" data-value="4" class="star">&#9733;</button>
+  <button type="button" data-value="5" class="star">&#9733;</button>
+</div>
+<input type="hidden" name="rating" id="ratingInput" required>
+
+    <!-- Written Review -->
+    <label class="block font-semibold mt-4">Your Review:</label>
+    <textarea name="review" rows="4" class="w-full border rounded px-4 py-2" required></textarea>
+
+    <!-- Image Upload -->
+    <label class="block font-semibold mt-4">Upload a Photo (optional):</label>
+    <input type="file" name="photo" accept="image/*" class="w-full">
+
+    <!-- Name (optional) -->
+    <label class="block font-semibold mt-4">Your Name (optional):</label>
+    <input type="text" name="name" class="w-full border rounded px-4 py-2">
+
+    <!-- Submit -->
+    <div class="text-center pt-4">
+      <button type="submit" class="bg-primary text-white px-6 py-3 rounded hover:bg-hoverPrimary transition">Submit Review</button>
+    </div>
+  </form>
+</section>
+
+  <!-- Footer/Contact -->
+  <footer id="contact" class="bg-primary text-white py-10 text-center">
+    <p class="mb-4">Have questions or need a custom quote?</p>
+    <a href="mailto:info@cmcs.com" class="underline">info@cmcs.com</a>
+    <p class="mt-4">&copy; 2025 Clean Mind Clean Space</p>
+  </footer>
+
+  <!-- Admin Button -->
+  <div class="text-center text-xs mt-10">
+    <button onclick="toggleAdminLogin()" class="text-gray-400 hover:text-primary underline">Admin</button>
+  </div>
+
+  <!-- Admin Login -->
+  <div id="admin-login" class="fixed inset-0 bg-white bg-opacity-95 z-50 flex flex-col justify-center items-center hidden">
+    <div class="bg-white p-6 rounded shadow max-w-sm w-full space-y-4">
+      <h2 class="text-xl font-bold text-primary text-center">Admin Login</h2>
+      <input type="email" id="adminEmail" placeholder="Email" class="w-full border px-4 py-2 rounded">
+      <input type="password" id="adminPass" placeholder="Password" class="w-full border px-4 py-2 rounded">
+      <button onclick="loginAdmin()" class="w-full bg-primary text-white py-2 rounded hover:bg-blue-700 transition">Login</button>
+      <p id="adminError" class="text-red-500 text-sm text-center hidden">Invalid login</p>
+    </div>
+  </div>
+
+  <!-- Admin Dashboard -->
+  <div id="admin-dashboard" class="hidden p-6 bg-white">
+    <h2 class="text-2xl font-bold text-primary mb-4">Admin Dashboard</h2>
+    <p>🧾 Mock Booking #1: Jane Doe – Deep Cleaning – Feeling: Overwhelmed</p>
+    <p>🧾 Mock Booking #2: John Smith – Standard Cleaning – Feeling: Just need help</p>
+    <button onclick="logoutAdmin()" class="mt-4 bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600">Logout</button>
+  </div>
+
+  <!-- Scripts -->
+  <script>
+    function startQuestionnaire() {
+      document.getElementById('welcome-screen').classList.add('fade-out');
+      setTimeout(() => {
+        document.getElementById('welcome-screen').style.display = 'none';
+        document.getElementById('questionnaire').classList.remove('hidden');
+      }, 1000);
+    }
+   function skipWelcome() {
+  document.getElementById('welcome-screen').classList.add('fade-out');
+  setTimeout(() => {
+    document.getElementById('welcome-screen').style.display = 'none';
+  }, 1000);
+   }
+
+    document.getElementById('intro-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const feeling = this.feeling.value;
+      const message = `Thanks for sharing. You're not alone, and we're here to help.\n\nBased on what you shared, you might benefit from a "${feeling === 'Overwhelmed' || feeling === 'Unmotivated' ? 'Deep Cleaning' : 'Standard Cleaning'}".\n\nLet’s get started.`;
+      alert(message);
+      document.getElementById('questionnaire').classList.add('fade-out');
+      setTimeout(() => {
+        document.getElementById('questionnaire').style.display = 'none';
+      }, 1000);
+    });
+
+    function toggleAdminLogin() {
+      document.getElementById("admin-login").classList.remove("hidden");
+    }
+
+    function loginAdmin() {
+      const email = document.getElementById("adminEmail").value;
+      const pass = document.getElementById("adminPass").value;
+      if (email === "admin@example.com" && pass === "admin123") {
+        document.getElementById("admin-login").classList.add("hidden");
+        document.getElementById("admin-dashboard").classList.remove("hidden");
+      } else {
+        document.getElementById("adminError").classList.remove("hidden");
+      }
+    }
+
+    function logoutAdmin() {
+      document.getElementById("admin-dashboard").classList.add("hidden");
+      document.getElementById("admin-login").classList.add("hidden");
+    }
+let currentStep = 1;
+const totalSteps = 4;
+
+function showStep(step) {
+  for (let i = 1; i <= totalSteps; i++) {
+    document.getElementById(`step-${i}`).classList.add('hidden');
+  }
+  document.getElementById(`step-${step}`).classList.remove('hidden');
+}
+
+function nextStep() {
+  if (currentStep < totalSteps) {
+    currentStep++;
+    showStep(currentStep);
+  } else {
+    const form = document.getElementById("intro-form");
+    const feeling = form.feeling.value;
+    const message = `Thanks for sharing. You're not alone, and we're here to help.\\n\\nBased on what you shared, you might benefit from a "${feeling === 'Overwhelmed' || feeling === 'Unmotivated' ? 'Deep Cleaning' : 'Standard Cleaning'}".\\n\\nLet’s get started.`;
+    alert(message);
+    document.getElementById('questionnaire').classList.add('fade-out');
+    setTimeout(() => {
+      document.getElementById('questionnaire').style.display = 'none';
+    }, 1000);
+  }
+}
+
+function prevStep() {
+  if (currentStep > 1) {
+    currentStep--;
+    showStep(currentStep);
+  }
+}
+
+function skipQuestionnaire() {
+  document.getElementById('questionnaire').classList.add('fade-out');
+  setTimeout(() => {
+    document.getElementById('questionnaire').style.display = 'none';
+  }, 1000);
+}
+  </script>
+<canvas id="leafCanvas" class="fixed top-0 left-0 w-full h-[600px] pointer-events-none z-0 transition-opacity duration-500"></canvas>
+<script>
+const canvas = document.getElementById('leafCanvas');
+const ctx = canvas.getContext('2d');
+let width, height;
+
+function resizeCanvas() {
+  width = canvas.width = window.innerWidth;
+  height = canvas.height = 600; 
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+const leaves = Array.from({ length: 40 }, () => ({
+  x: Math.random() * width,
+  y: Math.random() * height,
+  size: 12 + Math.random() * 10,
+  speed: 0.5 + Math.random() * 1,
+  drift: (Math.random() - 0.5) * 0.5
+}));
+
+function drawLeaf(x, y, size) {
+  ctx.beginPath();
+  ctx.ellipse(x, y, size * 0.6, size, Math.PI / 4, 0, 2 * Math.PI);
+  ctx.fillStyle = 'rgba(0, 71, 255, 0.1)'; // Soft blue translucent
+  ctx.fill();
+}
+
+function animate() {
+  ctx.clearRect(0, 0, width, height);
+  leaves.forEach(leaf => {
+    drawLeaf(leaf.x, leaf.y, leaf.size);
+    leaf.y += leaf.speed;
+    leaf.x += leaf.drift;
+
+    if (leaf.y > height) leaf.y = -leaf.size;
+    if (leaf.x > width) leaf.x = 0;
+    if (leaf.x < 0) leaf.x = width;
+  });
+  requestAnimationFrame(animate);
+}
+animate();
+window.addEventListener('scroll', () => {
+  const canvas = document.getElementById('leafCanvas');
+  const fadePoint = 150; // how far you scroll before it starts fading
+  const maxFade = 300;   // scroll distance to fully fade out
+
+  const scrollY = window.scrollY;
+  let opacity = 1;
+
+  if (scrollY > fadePoint) {
+    opacity = 1 - Math.min((scrollY - fadePoint) / (maxFade - fadePoint), 1);
+  }
+
+  canvas.style.opacity = opacity;
+});
+</script>
+<script>
+  const stars = document.querySelectorAll(".star");
+  const ratingInput = document.getElementById("ratingInput");
+
+  stars.forEach((star, idx) => {
+    star.addEventListener("click", () => {
+      const value = parseInt(star.getAttribute("data-value"));
+      ratingInput.value = value;
+
+      stars.forEach((s, i) => {
+        s.classList.toggle("selected", i < value);
+      });
+    });
+  });
+</script>
+<script>
+  function redirectToStripe() {
+    setTimeout(function () {
+      window.location.href = "https://buy.stripe.com/test_28og009xr5wXd5S3cc";
+    }, 100); // small delay to ensure form submits first
+  }
+</script>
+</body>
+</html>
